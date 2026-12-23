@@ -68,10 +68,14 @@ enum Commands {
     #[command(about = "List cosmux-managed pods only (vs `list` which shows all tmux sessions)")]
     Ps,
 
-    #[command(about = "Garbage-collect state.json: drop entries whose tmux session no longer exists")]
+    #[command(
+        about = "Garbage-collect state.json: drop entries whose tmux session no longer exists"
+    )]
     Gc,
 
-    #[command(about = "Reload a pod (stop + start). Re-reads YAML; loses claude conversation context.")]
+    #[command(
+        about = "Reload a pod (stop + start). Re-reads YAML; loses claude conversation context."
+    )]
     Reload {
         #[arg(help = "Pod name (matches tmux session name)")]
         pod: String,
@@ -210,7 +214,10 @@ fn cmd_ps() -> Result<()> {
             name, status, pod.started_at, pod.source_path
         );
     }
-    println!("\n{} alive, {} stale (run `cosmux gc` to prune stale)", alive, stale);
+    println!(
+        "\n{} alive, {} stale (run `cosmux gc` to prune stale)",
+        alive, stale
+    );
     Ok(())
 }
 
@@ -220,7 +227,10 @@ fn cmd_gc() -> Result<()> {
     s.pods.retain(|name, _| Tmux::session_exists(name));
     let removed = before - s.pods.len();
     state::save(&s)?;
-    println!("gc: removed {removed} stale entries, {} pods remain", s.pods.len());
+    println!(
+        "gc: removed {removed} stale entries, {} pods remain",
+        s.pods.len()
+    );
     Ok(())
 }
 
@@ -243,7 +253,10 @@ fn cmd_reload(name_or_path: &str, attach: bool) -> Result<()> {
         Tmux::kill_session(&session_name)?;
         let _ = state::record_stop(&session_name);
     } else {
-        log::info!("reload: '{}' was not running, treating as fresh start", session_name);
+        log::info!(
+            "reload: '{}' was not running, treating as fresh start",
+            session_name
+        );
     }
     cmd_start(name_or_path, false, attach)
 }
